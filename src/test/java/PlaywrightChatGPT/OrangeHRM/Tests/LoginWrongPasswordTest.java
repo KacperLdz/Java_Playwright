@@ -15,6 +15,6 @@ public class LoginWrongPasswordTest extends BaseTest {
         loginPage.navigate();
         loginPage.login("Admin", "WrongPassword");
 
-        PlaywrightAssertions.assertThat(page.getByRole(AriaRole.ALERT)).matchesAriaSnapshot("- text: \n- paragraph: Invalid credentials");
+        loginPage.verifyLoginUnsuccessful();
     }
 }

@@ -1,6 +1,7 @@
 package PlaywrightChatGPT.OrangeHRM.Tests;
 
 import PlaywrightChatGPT.BaseTest.BaseTest;
+import PlaywrightChatGPT.OrangeHRM.Pages.DashboardPage;
 import PlaywrightChatGPT.OrangeHRM.Pages.LoginPage;
 import com.microsoft.playwright.*;
 import com.microsoft.playwright.assertions.PlaywrightAssertions;
@@ -11,13 +12,13 @@ public class LoginPositiveTest extends BaseTest {
     @Test
     void shouldLoginSuccessfully() {
 
-        LoginPage loginPage = new LoginPage(page);
-
+       LoginPage loginPage = new LoginPage(page);
         loginPage.navigate();
-        loginPage.login("Admin", "admin123");
 
-        PlaywrightAssertions.assertThat(page.getByRole(AriaRole.HEADING,
-                new Page.GetByRoleOptions().setName("Dashboard"))).isVisible();
+        DashboardPage dashboardPage =
+                loginPage.login("Admin", "admin123");
+
+        dashboardPage.shouldBeOpened();
 
     }
 }

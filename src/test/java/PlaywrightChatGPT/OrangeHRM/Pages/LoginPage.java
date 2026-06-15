@@ -1,10 +1,15 @@
 package PlaywrightChatGPT.OrangeHRM.Pages;
 
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.assertions.PlaywrightAssertions;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 public class LoginPage {
-    private Page page;
+
+    private final Page page;
 
     public LoginPage(Page page) {
         this.page = page;
@@ -14,21 +19,45 @@ public class LoginPage {
         page.navigate("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
     }
 
-    public void login(String username, String password) {
-        page.getByPlaceholder("Username").fill(username);
-        page.getByPlaceholder("Password").fill(password);
-        page.getByRole(AriaRole.BUTTON,
-                new Page.GetByRoleOptions().setName("Login")).click();
-
+    private Locator usernameInput() {
+        return page.getByPlaceholder("Username");
     }
 
-    public boolean isLoginSuccessful() {
-        return page.url().contains("dashboard");
+    private Locator passwordInput() {
+        return page.getByPlaceholder("Password");
     }
 
-    public String getErrorMessage() {
-        return page.getByText("Invalid credentials").textContent();
+    private Locator loginButton() {
+        return page.getByRole(
+                AriaRole.BUTTON,
+                new Page.GetByRoleOptions().setName("Login")
+        );
     }
 
+    private Locator loginErrorMessage() {
+        return page.getByText("Invalid credentials");
+    }
+
+    private Locator loginHeading() {
+        return page.getByRole(
+                AriaRole.HEADING,
+                new Page.GetByRoleOptions().setName("Login")
+        );
+    }
+
+    public DashboardPage login(String username, String password) {
+        usernameInput().fill(username);
+        passwordInput().fill(password);
+        loginButton().click();
+
+        return new DashboardPage(page);
+    }
+
+    public void verifyLoginUnsuccessful() {
+        assertThat(loginErrorMessage()).isVisible();
+    }
+
+    public void shouldBeOnLoginPage() {
+        assertThat(loginHeading()).isVisible();
+    }
 }
-

@@ -1,32 +1,57 @@
 package PlaywrightChatGPT.OrangeHRM.Pages;
 
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
 public class DashboardPage {
 
-    private Page page;
+    private final Page page;
 
     public DashboardPage(Page page) {
         this.page = page;
     }
 
-    // 🔹 logout
-    public void logout() {
-        page.locator(".oxd-userdropdown-name").click();
-
-        page.getByRole(AriaRole.MENUITEM,
-                new Page.GetByRoleOptions().setName("Logout")).click();
+    private Locator dashboardHeading() {
+        return page.getByRole(
+                AriaRole.HEADING,
+                new Page.GetByRoleOptions().setName("Dashboard")
+        );
     }
 
-    // 🔹 sprawdzenie czy jesteśmy na dashboardzie
-    public boolean isDashboardVisible() {
-        return page.getByRole(AriaRole.HEADING,
-                new Page.GetByRoleOptions().setName("Dashboard")).isVisible();
+    private Locator pimMenu() {
+        return page.getByRole(
+                AriaRole.LINK,
+                new Page.GetByRoleOptions().setName("PIM")
+        );
     }
 
-    // 🔹 sprawdzenie czy wróciliśmy do login page
-    public boolean isLoginPageVisible() {
-        return page.getByPlaceholder("Username").isVisible();
+    private Locator userDropdown() {
+        return page.locator(".oxd-userdropdown-name");
+    }
+
+    private Locator logoutButton() {
+        return page.getByRole(
+                AriaRole.MENUITEM,
+                new Page.GetByRoleOptions().setName("Logout")
+        );
+    }
+
+    public void shouldBeOpened() {
+        assertThat(dashboardHeading()).isVisible();
+    }
+
+    public PimPage openPimPage() {
+        pimMenu().click();
+        return new PimPage(page);
+    }
+
+    public LoginPage logout() {
+        userDropdown().click();
+        logoutButton().click();
+
+        return new LoginPage(page);
     }
 }
